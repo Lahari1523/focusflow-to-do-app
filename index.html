@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusFlow — Premium Task Workspace</title>
+  
+  <!-- SEO & Meta Tags -->
+  <meta name="description" content="FocusFlow is a beautiful, highly interactive glassmorphic To-Do list web application with stats, categories, priority levels, filters, and dark/light mode toggle.">
+  <meta name="keywords" content="todo, task manager, productivity, planner, glassmorphism, responsive, javascript">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Confetti library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Decorative background elements -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo-area">
+          <div class="logo-icon">
+            <i data-lucide="check-square"></i>
+          </div>
+          <h1>FocusFlow</h1>
+        </div>
+        <p class="subtitle" id="current-date"></p>
+      </div>
+      <div class="header-right">
+        <button id="theme-toggle" class="icon-btn" aria-label="Toggle Theme">
+          <i data-lucide="sun" class="sun-icon"></i>
+          <i data-lucide="moon" class="moon-icon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dashboard/Stats Panel -->
+    <section class="dashboard-panel glass-card">
+      <div class="dashboard-content">
+        <div class="progress-section">
+          <div class="progress-circle-container">
+            <svg class="progress-ring" width="120" height="120">
+              <circle class="progress-ring-bg" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+              <circle class="progress-ring-bar" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+            </svg>
+            <div class="progress-text">
+              <span id="progress-percent">0%</span>
+              <span class="progress-lbl">Done</span>
+            </div>
+          </div>
+          <div class="progress-message">
+            <h2 id="motivational-title">Ready to focus?</h2>
+            <p id="motivational-subtitle">Let's check off some tasks today!</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card" id="stat-all">
+            <div class="stat-icon icon-blue">
+              <i data-lucide="list-todo"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="count-total">0</span>
+              <span class="stat-label">Total Tasks</span>
+            </div>
+          </div>
+          <div class="stat-card" id="stat-pending">
+            <div class="stat-icon icon-orange">
+              <i data-lucide="clock"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="count-pending">0</span>
+              <span class="stat-label">Pending</span>
+            </div>
+          </div>
+          <div class="stat-card" id="stat-completed">
+            <div class="stat-icon icon-green">
+              <i data-lucide="check-circle2"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="count-completed">0</span>
+              <span class="stat-label">Completed</span>
+            </div>
+          </div>
+          <div class="stat-card" id="stat-overdue">
+            <div class="stat-icon icon-red">
+              <i data-lucide="alert-triangle"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="count-overdue">0</span>
+              <span class="stat-label">Overdue</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace Layout -->
+    <main class="workspace-grid">
+      <!-- Task Creation Panel -->
+      <section class="task-form-panel glass-card">
+        <h2>Create New Task</h2>
+        <form id="task-form" novalidate>
+          <div class="form-group">
+            <label for="task-title">Task Title</label>
+            <div class="input-with-icon">
+              <i data-lucide="edit-3"></i>
+              <input type="text" id="task-title" placeholder="e.g. Design homepage layout" required>
+            </div>
+            <span class="error-msg" id="title-error">Task title is required</span>
+          </div>
+
+          <div class="form-group">
+            <label for="task-desc">Description (Optional)</label>
+            <textarea id="task-desc" rows="3" placeholder="Add some context..."></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="task-due">Due Date</label>
+              <div class="input-with-icon">
+                <i data-lucide="calendar"></i>
+                <input type="date" id="task-due">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="task-priority">Priority</label>
+              <div class="input-with-icon">
+                <i data-lucide="flag"></i>
+                <select id="task-priority">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="task-category">Category</label>
+              <div class="input-with-icon">
+                <i data-lucide="tag"></i>
+                <select id="task-category">
+                  <option value="work" selected>Work</option>
+                  <option value="personal">Personal</option>
+                  <option value="shopping">Shopping</option>
+                  <option value="fitness">Fitness</option>
+                  <option value="finance">Finance</option>
+                  <option value="custom">Other</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">
+            <i data-lucide="plus"></i> Add Task
+          </button>
+        </form>
+      </section>
+
+      <!-- Task Listing and Controls Panel -->
+      <section class="task-list-panel glass-card">
+        <!-- Control Bar (Filters, Search, Sort) -->
+        <div class="control-bar">
+          <div class="search-box">
+            <i data-lucide="search"></i>
+            <input type="text" id="search-input" placeholder="Search tasks...">
+          </div>
+          <div class="filter-sort-controls">
+            <div class="select-wrapper">
+              <select id="category-filter" aria-label="Filter by Category">
+                <option value="all">All Categories</option>
+                <option value="work">Work</option>
+                <option value="personal">Personal</option>
+                <option value="shopping">Shopping</option>
+                <option value="fitness">Fitness</option>
+                <option value="finance">Finance</option>
+                <option value="custom">Other</option>
+              </select>
+            </div>
+            <div class="select-wrapper">
+              <select id="sort-select" aria-label="Sort tasks">
+                <option value="date-created-desc" selected>Newest First</option>
+                <option value="date-created-asc">Oldest First</option>
+                <option value="due-date-asc">Due Date (Soonest)</option>
+                <option value="priority-desc">Priority (High to Low)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+          <button class="tab-btn active" data-tab="all">All</button>
+          <button class="tab-btn" data-tab="active">Active</button>
+          <button class="tab-btn" data-tab="completed">Completed</button>
+          <button class="tab-btn" data-tab="overdue">Overdue <span class="badge badge-red" id="overdue-badge">0</span></button>
+        </div>
+
+        <!-- Task List Container -->
+        <div class="task-list-wrapper">
+          <ul id="task-list" class="task-list">
+            <!-- Dynamic Task Items go here -->
+          </ul>
+          
+          <!-- Empty State -->
+          <div id="empty-state" class="empty-state">
+            <div class="empty-icon">
+              <i data-lucide="clipboard-list"></i>
+            </div>
+            <h3>No tasks found</h3>
+            <p>Add some tasks or adjust your filters to see them.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Task Modal -->
+  <div class="modal-backdrop" id="edit-modal">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h2>Edit Task</h2>
+        <button class="icon-btn close-modal-btn" id="close-modal" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="edit-task-form">
+        <input type="hidden" id="edit-task-id">
+        
+        <div class="form-group">
+          <label for="edit-task-title">Task Title</label>
+          <div class="input-with-icon">
+            <i data-lucide="edit-3"></i>
+            <input type="text" id="edit-task-title" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-task-desc">Description (Optional)</label>
+          <textarea id="edit-task-desc" rows="3"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-task-due">Due Date</label>
+            <div class="input-with-icon">
+              <i data-lucide="calendar"></i>
+              <input type="date" id="edit-task-due">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="edit-task-priority">Priority</label>
+            <div class="input-with-icon">
+              <i data-lucide="flag"></i>
+              <select id="edit-task-priority">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-task-category">Category</label>
+            <div class="input-with-icon">
+              <i data-lucide="tag"></i>
+              <select id="edit-task-category">
+                <option value="work">Work</option>
+                <option value="personal">Personal</option>
+                <option value="shopping">Shopping</option>
+                <option value="fitness">Fitness</option>
+                <option value="finance">Finance</option>
+                <option value="custom">Other</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancel-edit">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
